@@ -94,6 +94,39 @@ carefully.
 - **Stage 1 findings are not opinions.** A placeholder mismatch is a bug. Do
   not soften it into a suggestion.
 
+## Run it AFTER a bulk edit, not only before
+
+A hand-written substitution over a locale file is the most dangerous edit in
+this whole area, and stage 1 is the only thing that catches it. Two real cases,
+both from one session:
+
+- A regex rewriting `mm` to `мм` also rewrote the PLACEHOLDER `{mm}` to `{мм}`,
+  which throws at runtime in two locales. The scan's placeholder-argument check
+  is CRITICAL precisely for this. **Protect placeholders before substituting**:
+  replace them with a sentinel, substitute, put them back, then assert the
+  placeholder list is unchanged.
+- A `git checkout` reverting a bad substitution also reverted a GOOD fix made
+  earlier in the same file. The scan found the reverted string still wrong.
+
+So: run it, edit, run it again. The second run is the cheaper of the two.
+
+## Two halves, and neither scan sees the other
+
+This tool reads TRANSLATION FILES. A unit token can also be hardcoded in
+application code — `'${hours.round()}h'` — and no ARB scan will ever see it.
+A source scan over `lib/` catches those and cannot see the ARB half.
+
+Run both. In one real audit the ARB side held a Latin `h` inside Hebrew prose
+while the code side held four more in Dart concatenations, and each scan was
+blind to the other's set.
+
+## A third category for your allowlist: the QUOTED token
+
+Beyond render and parse, a string can be ABOUT a token. A release note reading
+"hours were in your language while the distance beside them still said km"
+correctly contains a Latin `km` in every locale, because it is quoting the
+defect. Do not localize a quotation.
+
 ## Wiring it as a gate
 
 Stage 1 is cheap enough to run in CI. Exit non-zero on any CRITICAL and you

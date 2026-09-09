@@ -152,7 +152,16 @@ def check_pair(key: str, src: str, tgt: str, loc: str) -> list[tuple[str, str]]:
 
     if loc in NON_LATIN_LOCALES:
         # A Latin unit token inside otherwise non-Latin prose.
-        outside_tags = TAG.sub(' ', tgt)
+        #
+        # PLACEHOLDERS ARE STRIPPED FIRST, and this is not a detail: a
+        # placeholder is very often NAMED after the unit it carries - `{km}`,
+        # `{mm}`, `{hours}` - so scanning the raw string reports every correct
+        # translation of `"{km} (default)"` as a defect. Measured on a real
+        # corpus: 16 of 38 hits were placeholder names. The remaining 22 were
+        # genuine (`Введите толщину в mm` for `в мм`), and they are exactly the
+        # ones that would have been lost if this check had been switched off
+        # for crying wolf.
+        outside_tags = PLACEHOLDER.sub(' ', TAG.sub(' ', tgt))
         hits = set(LATIN_UNITS.findall(outside_tags))
         if hits and script_of(outside_tags) - {'LATIN'}:
             problems.append(('MAJOR',
