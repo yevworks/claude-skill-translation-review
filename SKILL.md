@@ -2,7 +2,7 @@
 name: translation-review
 description: "Review translations you cannot natively read. Use when the user asks to 'check the translations', 'review the Russian/Hebrew/German strings', 'are the translations any good', worries that machine translation shipped unreviewed, adds a locale, or wants a gate on ARB/i18n files. Also use before a release that touches rider-facing copy in more than one language."
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Translation review without a native speaker
@@ -17,16 +17,26 @@ rider being told the wrong service interval in their own language.
 
 ## Run it
 
+The script lives in THIS skill's folder (`scripts/extract.py`, next to this
+file), not in the project being reviewed. Run it from the project root by its
+full path; `SKILL_DIR` below stands for wherever this skill is installed
+(`~/.claude/skills/translation-review`, `~/.agents/skills/translation-review`,
+a project's `.agents/skills/translation-review`, ...). Python 3.9+, standard
+library only; on Windows use `python` if `python3` is not on PATH.
+
 ```bash
-# Flutter ARB
-python3 scripts/extract.py --arb lib/l10n --locales de,es,fr,it,ru,he
+# Flutter ARB (app_<locale>.arb)
+python3 "$SKILL_DIR/scripts/extract.py" --arb lib/l10n --locales de,es,fr,it,ru,he
 
-# A JS locale directory (flat "key": "value" objects)
-python3 scripts/extract.py --js site/src/i18n/locales --prefix moto.
+# A JS locale directory (<locale>.js, flat "key": "value" objects)
+python3 "$SKILL_DIR/scripts/extract.py" --js src/i18n/locales --locales de,fr,ja
 
-# Narrow the judge batch
-python3 scripts/extract.py --arb lib/l10n --limit 60 --out /tmp/review
+# Only keys with a given prefix, and a smaller judge batch
+python3 "$SKILL_DIR/scripts/extract.py" --js src/i18n/locales --prefix checkout. --limit 60 --out /tmp/review
 ```
+
+`--source` sets the reference locale (default `en`); `--out` defaults to the
+current directory.
 
 Two files come out:
 
@@ -133,8 +143,11 @@ Stage 1 is cheap enough to run in CI. Exit non-zero on any CRITICAL and you
 have a real gate for the class that actually ships:
 
 ```bash
-python3 scripts/extract.py --arb lib/l10n --out build/i18n
+python3 path/to/translation-review/scripts/extract.py --arb lib/l10n --out build/i18n
 grep -q '\[CRITICAL\]' build/i18n/mechanical-findings.md && exit 1
 ```
+
+In CI, vendor the script into the repo or check the skill out next to it; the
+path is the only thing that changes.
 
 Add `pub get`/`npm install` before it if the locale files are generated.

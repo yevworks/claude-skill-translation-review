@@ -1,6 +1,9 @@
 # translation-review
 
-A Claude Code skill for reviewing translations in languages you cannot read.
+An [Agent Skill](https://agentskills.io) for reviewing translations in languages you cannot read.
+Works with any agent that reads `SKILL.md` skills: Claude Code, Cursor, OpenAI
+Codex, GitHub Copilot, Gemini CLI and others. The script itself is plain Python
+and runs without any agent.
 
 Most localization bugs are not bad prose. They are a **number, a unit, a
 placeholder or a product name that changed meaning** — and a machine settles
@@ -9,28 +12,43 @@ only what is left, ranked by what an error would cost.
 
 ## Install
 
+Clone it into a folder named `translation-review`. The folder name must match
+the skill's `name`, so do not keep the repository's default folder name.
+
 ```bash
+# Shared location, read by Cursor, Codex and other agents
+git clone https://github.com/yevgavrikov/claude-skill-translation-review \
+  ~/.agents/skills/translation-review
+
+# Claude Code (Cursor reads this folder too)
 git clone https://github.com/yevgavrikov/claude-skill-translation-review \
   ~/.claude/skills/translation-review
 ```
 
-Claude Code picks it up automatically. Ask it to "review the translations" and
-it will run.
+For one project only, clone into `.agents/skills/translation-review` (or
+`.claude/skills/`, `.cursor/skills/`) inside that repository. Each agent's docs
+list the folders it reads.
+
+Then ask the agent to "review the translations".
+
+Python 3.9+, no dependencies, no API key, no network.
 
 ## Use directly
 
 ```bash
-# Flutter ARB files
+# Flutter ARB files (app_<locale>.arb)
 python3 scripts/extract.py --arb lib/l10n --locales de,es,fr,it,ru,he
 
-# A directory of flat JS locale objects
-python3 scripts/extract.py --js site/src/i18n/locales --prefix moto.
+# A directory of flat JS locale objects (<locale>.js)
+python3 scripts/extract.py --js src/i18n/locales --locales de,fr,ja
 ```
+
+Paths are relative to where you run it; from your project, call the script by
+its full path inside the skill folder. On Windows use `python` if `python3` is
+not on PATH.
 
 Outputs `mechanical-findings.md` (fix these first — no judgement required) and
 `judge-batch.md` (pairs to read, ranked by consequence).
-
-Python 3.9+, no dependencies, no API key, no network.
 
 ## What stage 1 catches
 
