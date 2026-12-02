@@ -17,11 +17,11 @@ the skill's `name`, so do not keep the repository's default folder name.
 
 ```bash
 # Shared location, read by Cursor, Codex and other agents
-git clone https://github.com/yevgavrikov/claude-skill-translation-review \
+git clone https://github.com/yevworks/claude-skill-translation-review \
   ~/.agents/skills/translation-review
 
 # Claude Code (Cursor reads this folder too)
-git clone https://github.com/yevgavrikov/claude-skill-translation-review \
+git clone https://github.com/yevworks/claude-skill-translation-review \
   ~/.claude/skills/translation-review
 ```
 
